@@ -207,7 +207,10 @@ namespace Змейка
 
         private int _score;
         private bool _isRunning;
-        private const int DELAY_MS = 200;
+        private const int BASE_DELAY_MS = 200;
+        private const int MIN_DELAY_MS = 60;
+        private const int SPEEDUP_EVERY_POINTS = 50;
+
         private Random _random = new Random();
 
         public GameEngine(int width = 40, int height = 20)
@@ -234,7 +237,10 @@ namespace Змейка
                 Update();
                 _field.Render();
                 DrawHud();
-                Thread.Sleep(DELAY_MS);
+                int speedLevel = _score / SPEEDUP_EVERY_POINTS;
+                int delay = Math.Max(MIN_DELAY_MS, BASE_DELAY_MS - speedLevel * 20);
+
+                Thread.Sleep(delay);
             }
 
             ShowGameOver();
