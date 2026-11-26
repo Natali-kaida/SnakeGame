@@ -208,6 +208,7 @@ namespace Змейка
         private int _score;
         private bool _isRunning;
         private const int DELAY_MS = 200;
+        private bool _isPaused = false;
         private Random _random = new Random();
 
         public GameEngine(int width = 40, int height = 20)
@@ -230,8 +231,9 @@ namespace Змейка
             {
                 if (Console.KeyAvailable)
                     ProcessInput(Console.ReadKey(true).Key);
+                if (!_isPaused)
+                    Update();
 
-                Update();
                 _field.Render();
                 DrawHud();
                 Thread.Sleep(DELAY_MS);
@@ -249,6 +251,7 @@ namespace Змейка
                 case ConsoleKey.LeftArrow: _snake.ChangeDirection(Direction.Left); break;
                 case ConsoleKey.RightArrow: _snake.ChangeDirection(Direction.Right); break;
                 case ConsoleKey.Escape: _isRunning = false; break;
+                case ConsoleKey.P: _isPaused = !_isPaused; break;
             }
         }
 
@@ -353,7 +356,10 @@ namespace Змейка
         private void DrawHud()
         {
             Console.SetCursorPosition(0, _field.Height);
-            Console.Write($"Score: {_score}  Length: {_snake.Length}  [ESC - exit]     ");
+            string status = _isPaused ? "PAUSED" : "RUNNING";
+            Console.Write(
+                $"Score: {_score}  Length: {_snake.Length}  " +
+                $"Status: {status}  [P - pause, ESC - exit]     ");
         }
 
         private void ShowGameOver()
